@@ -497,11 +497,11 @@ impl App {
                 if !visible {
                     self.position_tracker();
                     overlay::show_inactive(&t);
+                } else {
+                    overlay::raise(&t);
                 }
             }
-            None if visible => {
-                let _ = t.hide();
-            }
+            None if visible => overlay::hide(&t),
             None => {}
         }
     }
@@ -513,6 +513,18 @@ impl App {
             Err(e) => eprintln!("Data Dragon indisponible : {e}"),
         }
         let _ = self.handle.emit("champions", ());
+
+        // Pendant la partie, l'overlay se remet au premier plan chaque seconde.
+        let a = self.clone();
+        tauri::async_runtime::spawn(async move {
+            let mut every = tokio::time::interval(Duration::from_secs(1));
+            loop {
+                every.tick().await;
+                if let Some(t) = a.tracker().filter(|t| t.is_visible().unwrap_or(false)) {
+                    overlay::raise(&t);
+                }
+            }
+        });
 
         crate::watcher::Watcher::new(self.clone()).start();
 
@@ -899,6 +911,38 @@ mod overlay {
             }
         }
     }
+
+    /// Remet l'overlay tout en haut des fenêtres « toujours au premier plan » :
+    /// la fenêtre du jeu y passe dès qu'elle prend le focus et recouvrirait sinon l'overlay.
+    #[cfg(windows)]
+    pub fn raise(w: &WebviewWindow) {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{SetWindowPos, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOOWNERZORDER, SWP_NOSIZE};
+        if let Ok(hwnd) = w.hwnd() {
+            unsafe {
+                SetWindowPos(hwnd.0 as _, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+            }
+        }
+    }
+
+    /// Masque l'overlay. Il a été affiché directement via Win32 : Tauri ne le sait pas
+    /// visible et `hide()` n'aurait aucun effet, on le masque donc aussi via Win32.
+    #[cfg(windows)]
+    pub fn hide(w: &WebviewWindow) {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_HIDE};
+        if let Ok(hwnd) = w.hwnd() {
+            unsafe {
+                ShowWindow(hwnd.0 as _, SW_HIDE);
+            }
+        }
+    }
+
+    #[cfg(not(windows))]
+    pub fn hide(w: &WebviewWindow) {
+        let _ = w.hide();
+    }
+
+    #[cfg(not(windows))]
+    pub fn raise(_: &WebviewWindow) {}
 
     #[cfg(not(windows))]
     pub fn make_non_activating(_: &WebviewWindow) {}

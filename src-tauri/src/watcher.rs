@@ -254,6 +254,8 @@ impl Watcher {
                 if st.live_miss >= 3 {
                     st.finalizing = true;
                     drop(st);
+                    // La partie est finie : l'overlay disparaît sans attendre les stats de fin de partie.
+                    self.set_status("liveGame", Value::Null);
                     tauri::async_runtime::spawn(self.clone().finalize());
                 }
             }
