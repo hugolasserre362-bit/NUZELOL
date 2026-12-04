@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://ddragon.leagueoflegends.com; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>NuzLoL – overlay</title>
+<style>
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+  @font-face { font-family: "Inter"; src: url("fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+  @font-face { font-family: "Cinzel"; src: url("fonts/cinzel-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+  html, body { margin: 0; background: transparent; color: #f0e6d2; font: 500 12px/1.35 "Inter", "Segoe UI", sans-serif; overflow: hidden; user-select: none; }
+  .card { width: 296px; margin: 4px; background: rgba(1, 10, 19, .86); border: 1px solid rgba(120, 90, 40, .7); border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.5); overflow: hidden; }
+  .head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: linear-gradient(90deg, rgba(10,200,185,.10), transparent 70%); border-bottom: 1px solid rgba(120,90,40,.45); }
+  .head img { width: 40px; height: 40px; border-radius: 6px; border: 1px solid #785a28; }
+  .who { flex: 1; min-width: 0; }
+  .who b { font: 700 14px "Cinzel", serif; letter-spacing: .03em; }
+  .who .lv { font-size: 10px; color: #c8aa6e; margin-left: 6px; }
+  .kda { margin-top: 2px; font-weight: 600; font-size: 13px; }
+  .kda .d { color: #e84057; }
+  .kda .r { font-size: 11px; color: #0ac8b9; margin-left: 6px; }
+  .kda .t { font-size: 11px; color: #5b5a56; margin-left: 6px; font-weight: 500; }
+  .brand { font: 700 10px "Cinzel", serif; color: #c8aa6e; letter-spacing: .08em; align-self: flex-start; }
+  .sec { padding: 8px 12px 4px; font-size: 9px; text-transform: uppercase; letter-spacing: .14em; color: #a09b8c; font-weight: 600; }
+  .k { display: flex; align-items: center; gap: 8px; padding: 5px 12px; }
+  .k img { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #463714; }
+  .k .nm { width: 86px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .k .nm small { color: #a09b8c; font-weight: 500; margin-left: 3px; }
+  .bar { flex: 1; height: 5px; background: #1e2328; border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #005a82, #0ac8b9); transition: width .4s; }
+  .pct { width: 34px; text-align: right; font-weight: 600; color: #f0e6d2; }
+  .owned { flex: 1; font-size: 10px; color: #5b5a56; text-align: right; }
+  .empty { padding: 4px 12px 8px; color: #5b5a56; font-size: 11px; }
+  .foot { padding: 7px 12px 9px; font-size: 10px; color: #a09b8c; border-top: 1px solid rgba(43,48,54,.8); margin-top: 4px; }
+  .foot.warn { color: #f29a4e; }
+  .demo { position: absolute; top: 8px; right: 12px; font-size: 9px; color: #0ac8b9; letter-spacing: .1em; }
+</style>
+</head>
+<body>
+<div id="t"></div>
+<script src="tracker.js"></script>
+</body>
+</html>
