@@ -26,6 +26,8 @@ pub struct App {
     pub http: reqwest::Client,
     pub data_dir: PathBuf,
     demo_until: Mutex<f64>,
+    /// Mise à jour disponible : { version, notes, installing } ou null.
+    update: Mutex<Value>,
 }
 
 /// Dossier de données : le même que la version Electron (%APPDATA%\NuzLoL), pour garder les runs.
@@ -71,6 +73,7 @@ impl App {
             http,
             data_dir: dir,
             demo_until: Mutex::new(0.0),
+            update: Mutex::new(Value::Null),
         });
         let a = app.clone();
         tauri::async_runtime::spawn(async move {
@@ -156,7 +159,8 @@ impl App {
         let conn = self.status.lock().unwrap().clone();
         let mut m = self.multi.snapshot();
         m["me"] = self.account()["puuid"].clone();
-        json!({ "data": data, "conn": conn, "multi": m })
+        let update = self.update.lock().unwrap().clone();
+        json!({ "data": data, "conn": conn, "multi": m, "update": update, "appVersion": self.handle.package_info().version.to_string() })
     }
 
     pub fn champions_payload(&self) -> Value {
@@ -514,6 +518,17 @@ impl App {
         }
         let _ = self.handle.emit("champions", ());
 
+        // Mises à jour : vérification au démarrage puis toutes les 6 heures.
+        let a = self.clone();
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(5)).await;
+            let mut every = tokio::time::interval(Duration::from_secs(6 * 3600));
+            loop {
+                every.tick().await;
+                a.check_update().await;
+            }
+        });
+
         // Pendant la partie, l'overlay se remet au premier plan chaque seconde.
         let a = self.clone();
         tauri::async_runtime::spawn(async move {
@@ -552,6 +567,41 @@ impl App {
             }
         });
         self.push();
+    }
+
+    /* ---------- Mises à jour automatiques ---------- */
+    async fn find_update(&self) -> R<Option<tauri_plugin_updater::Update>> {
+        use tauri_plugin_updater::UpdaterExt;
+        let updater = self.handle.updater().map_err(|e| e.to_string())?;
+        updater.check().await.map_err(|e| e.to_string())
+    }
+
+    async fn check_update(self: &Arc<Self>) {
+        match self.find_update().await {
+            Ok(Some(u)) => {
+                let installing = truthy(&self.update.lock().unwrap()["installing"]);
+                *self.update.lock().unwrap() = json!({ "version": u.version, "notes": u.body, "installing": installing });
+                self.push();
+            }
+            Ok(None) => {}
+            Err(e) => eprintln!("Vérification des mises à jour impossible : {e}"),
+        }
+    }
+
+    /// Télécharge et lance l'installeur (mode passif) ; l'application redémarre ensuite.
+    async fn install_update(self: &Arc<Self>) -> R<()> {
+        let Some(u) = self.find_update().await? else { bail!("Tu as déjà la dernière version.") };
+        self.update.lock().unwrap()["installing"] = json!(true);
+        self.push();
+        // Sauvegarde avant que l'installeur ne ferme l'application.
+        self.store.lock().unwrap().save();
+        let res = u.download_and_install(|_, _| {}, || {}).await;
+        if let Err(e) = res {
+            self.update.lock().unwrap()["installing"] = json!(false);
+            self.push();
+            bail!("Mise à jour impossible : {e}");
+        }
+        self.handle.restart();
     }
 
     /* ---------- Actions de l'interface ---------- */
@@ -708,6 +758,7 @@ impl App {
                 let lore = dd::get_lore(&self.http, &champs.version, &champ).await?;
                 return Ok(json!(dd::lore_line(&lore)));
             }
+            "installUpdate" => self.install_update().await?,
             "openData" => {
                 let _ = std::process::Command::new("explorer.exe").arg(&self.data_dir).spawn();
             }

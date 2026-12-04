@@ -74,6 +74,9 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; }
 .conn::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
 .conn.ok { color: var(--blue); border-color: rgba(10,200,185,.35); }
 .conn.ok::before { background: var(--blue); box-shadow: 0 0 8px var(--blue); }
+.update { font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .1em; padding: 6px 12px; margin-right: 10px; cursor: pointer; color: #010a13; background: var(--gold); border: 1px solid var(--gold); }
+.update:hover { filter: brightness(1.12); }
+.update:disabled { cursor: default; opacity: .7; }
 .placements { font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .1em; color: var(--gold); }
 
 main { flex: 1; overflow: auto; padding: 22px 26px 30px; }

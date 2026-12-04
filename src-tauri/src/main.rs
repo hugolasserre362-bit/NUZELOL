@@ -32,6 +32,7 @@ async fn action(app: State<'_, Arc<App>>, name: String, payload: Option<Value>) 
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|tauri_app| {
             let app = App::init(tauri_app.handle().clone());
             tauri_app.manage(app.clone());

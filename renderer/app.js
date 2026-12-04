@@ -72,6 +72,7 @@ function header(r) {
     ${r ? `<button class="runpill" data-tab="runs">${avatarUrl(r) ? `<img class="runav" src="${avatarUrl(r)}">` : ''}${r.status === 'paused' ? '❚❚ ' : ''}Run #${r.number}<small>${statusTxt}</small></button>` : ''}
     <nav class="nav">${TABS.map(([k, l]) => `<button class="${ui.tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</nav>
     <div class="spacer"></div>
+    ${S.update ? `<button class="update" data-act="installUpdate" ${S.update.installing ? 'disabled' : ''} title="Version actuelle : ${esc(S.appVersion)}">${S.update.installing ? 'Installation…' : `⬆ Mise à jour ${esc(S.update.version)}`}</button>` : ''}
     <div class="conn ${c.lcu || c.live ? 'ok' : ''}">${connTxt}</div>
     ${rk && rk.provisional ? `<div class="placements">Placements · ${rk.provTotal - rk.provRemaining}/${rk.provTotal}</div>` : ''}
   </header>`;
@@ -489,6 +490,12 @@ document.addEventListener('click', async ev => {
     case 'saveSettings': { const d = formData('rules'); const apply = d.applyToCurrent; delete d.applyToCurrent; await act('saveSettings', { settings: d, applyToCurrent: apply }); toast('Règles enregistrées'); break; }
     case 'resetSettings': await act('resetSettings'); toast('Valeurs par défaut restaurées'); break;
     case 'manualGame': await act('manualGame', formData('manual')); toast('Game ajoutée'); ui.tab = 'aventure'; render(); break;
+    case 'installUpdate':
+      if (confirm(`Installer NuzLoL ${S.update.version} ? L'application va redémarrer (ta progression est sauvegardée).`)) {
+        toast('Téléchargement de la mise à jour…');
+        await act('installUpdate');
+      }
+      break;
     case 'testTracker': await act('testTracker'); toast("Aperçu de l'overlay affiché 10 secondes"); break;
     case 'openData': await act('openData'); break;
   }

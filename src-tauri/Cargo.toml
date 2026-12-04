@@ -20,6 +20,7 @@ futures-util = "0.3"
 rand = "0.8"
 regex = "1"
 base64 = "0.22"
+tauri-plugin-updater = "2"
 
 [target.'cfg(windows)'.dependencies]
 clipboard-win = "5"
