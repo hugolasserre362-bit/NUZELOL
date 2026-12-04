@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Fenêtre principale et overlay : événements Tauri uniquement.","local":true,"windows":["main","tracker"],"permissions":["core:event:default"]}}
