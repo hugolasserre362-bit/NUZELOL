@@ -1,7 +1,7 @@
 {
   "name": "nuzlol",
   "productName": "NuzLoL",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Nuzlocke challenge tracker pour League of Legends",
   "private": true,
   "scripts": {
